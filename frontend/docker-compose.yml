@@ -1,0 +1,20 @@
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+app = Flask(__name__)
+CORS(app)
+library_data = {
+ "nama_perpustakaan": "Perpustakaan Digital",
+ "buku": ["Atomic Habits", "Filosofi Teras", "How to Respect Myself", "Janji"]
+}
+@app.route('/api/info', methods=['GET'])
+def get_info():
+ return jsonify(library_data)
+@app.route('/api/add-book', methods=['POST'])
+def add_menu():
+ new_item = request.json.get('book')
+ if new_book:
+ library_data["buku"].append(new_book)
+ return jsonify({"message": "Item berhasil ditambah!", "menu":
+library_data["menu"]}), 201
+ return jsonify({"error": "Data tidak valid"}), 400
+

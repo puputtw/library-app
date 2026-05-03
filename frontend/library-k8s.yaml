@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-library
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: library-backend-api
+          # Ganti 'username' dengan username Docker Hub kamu
+          image: puputwx/library-backend:latest 
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          # --- POINT 3: IDENTITY INJECTION ---
+          env:
+            - name: NAMA_PRAKTIKAN
+              value: "Putri Ramadhani" # Ganti dengan nama kamu
+            - name: NIM_PRAKTIKAN
+              value: "2410975"          # Ganti dengan NIM kamu
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: backend
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+  # --- POINT 2: UBAH JADI ClusterIP ---
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-library
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: library-frontend-ui
+          # Ganti 'username' dengan username Docker Hub kamu
+          image: puputwx/library-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          # --- POINT 3: IDENTITY INJECTION (Frontend juga butuh) ---
+          env:
+            - name: NAMA_PRAKTIKAN
+              value: "Putri Ramadhani"
+            - name: NIM_PRAKTIKAN
+              value: "2410975"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+spec:
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  # --- POINT 2: UBAH JADI ClusterIP ---
+  type: ClusterIP

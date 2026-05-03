@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Digital Library</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f4f6f8;
+margin:0;
+}
+
+.header{
+background:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.container{
+width:85%;
+margin:auto;
+margin-top:20px;
+}
+
+.form{
+margin-bottom:20px;
+}
+
+input{
+padding:8px;
+margin-right:10px;
+}
+
+button{
+padding:8px 15px;
+background:#4CAF50;
+border:none;
+color:white;
+border-radius:5px;
+}
+
+.books{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.card{
+width:180px;
+background:white;
+border-radius:10px;
+overflow:hidden;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.card-body{
+padding:10px;
+}
+
+.title{
+font-weight:bold;
+font-size:14px;
+}
+
+.read{
+margin-top:8px;
+color:blue;
+font-size:13px;
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+Digital Library
+</div>
+
+<div class="container">
+
+<p id="owner"></p>
+<p id="nim"></p>
+
+<div class="form">
+
+<input id="judul" placeholder="Judul Buku">
+<input id="penulis" placeholder="Penulis">
+
+<button onclick="tambahBuku()">Tambah Buku</button>
+
+</div>
+
+<div class="books" id="books"></div>
+
+</div>
+
+<script>
+
+ const API_URL = "/api";
+
+const cover =
+"book1.jpg";
+
+function loadData(){
+
+fetch(API_URL + "/info")
+.then(res => res.json())
+.then(data => {
+
+document.getElementById("owner").innerText =
+"Pemilik: " + data.pemilik;
+
+document.getElementById("nim").innerText =
+"NIM: " + data.nim;
+
+const container = document.getElementById("books");
+container.innerHTML="";
+
+data.items.forEach(item => {
+
+container.innerHTML += `
+<div class="card">
+<img src="${cover}">
+<div class="card-body">
+<div class="title">${item}</div>
+<div class="read">Baca Buku</div>
+</div>
+</div>
+`;
+
+});
+
+});
+
+}
+
+function tambahBuku(){
+
+const judul = document.getElementById("judul").value;
+const penulis = document.getElementById("penulis").value;
+
+const buku = judul + " - " + penulis;
+
+fetch(API_URL + "/add-item",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+item:buku
+})
+})
+.then(()=>loadData())
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
