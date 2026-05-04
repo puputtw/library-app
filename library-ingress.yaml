@@ -4,7 +4,8 @@ metadata:
   name: library-ingress
 spec:
   rules:
-  - http:
+  - host: library.local  
+    http:
       paths:
       - path: /api
         pathType: Prefix
